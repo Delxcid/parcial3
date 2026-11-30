@@ -29,7 +29,7 @@ export function sessionMiddleware({ mongoUri, sessionSecret, isProd }) {
     }),
     cookie: {
       httpOnly: true,
-      sameSite: 'lax',
+      sameSite: isProd ? 'none' : 'lax',
       secure: isProd,
       path: '/api',
       maxAge: 1000 * 60 * 60 * 24 * 7,
@@ -44,7 +44,7 @@ function syncCsrfCookie(req, res) {
   }
   res.cookie('csrf_token', req.session.csrfToken, {
     httpOnly: false,
-    sameSite: 'lax',
+    sameSite: isProd ? 'none' : 'lax',
     secure: isProd,
     path: '/',
     maxAge: 1000 * 60 * 60 * 24 * 7,
@@ -53,25 +53,25 @@ function syncCsrfCookie(req, res) {
 }
 
 export function csrfProtection(req, res, next) {
-  if (!req.session) return res.status(500).json({ message: 'Sesión no inicializada.' });
+  if (!req.session) return res.status(500).json({ message: 'SesiÃ³n no inicializada.' });
   const token = syncCsrfCookie(req, res);
   const safe = req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS';
   if (safe) return next();
 
   const headerToken = req.get('x-csrf-token');
   if (!headerToken || headerToken !== token) {
-    return res.status(403).json({ message: 'Token CSRF inválido o ausente.' });
+    return res.status(403).json({ message: 'Token CSRF invÃ¡lido o ausente.' });
   }
   next();
 }
 
 export async function requireAuth(req, res, next) {
   if (!req.session?.userId) {
-    return res.status(401).json({ message: 'Inicia sesión para continuar.' });
+    return res.status(401).json({ message: 'Inicia sesiÃ³n para continuar.' });
   }
   const user = await User.findById(req.session.userId).select('_id username email').lean();
   if (!user) {
-    return res.status(401).json({ message: 'Sesión no válida.' });
+    return res.status(401).json({ message: 'SesiÃ³n no vÃ¡lida.' });
   }
   req.user = user;
   next();
@@ -109,14 +109,14 @@ export function authRoutes() {
   router.post('/register', async (req, res, next) => {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ message: 'Revisa usuario (3-30 chars), correo y contraseña (mín. 12).' });
+      return res.status(400).json({ message: 'Revisa usuario (3-30 chars), correo y contraseÃ±a (mÃ­n. 12).' });
     }
     const { username, email, password } = parsed.data;
     const exists = await User.findOne({
       $or: [{ email: email.toLowerCase() }, { username: username.toLowerCase() }],
     }).lean();
     if (exists) {
-      return res.status(409).json({ message: 'El correo o nombre de usuario ya está registrado.' });
+      return res.status(409).json({ message: 'El correo o nombre de usuario ya estÃ¡ registrado.' });
     }
     const passwordHash = await argon2.hash(password);
     const created = await User.create({ username, email, passwordHash });
@@ -135,7 +135,7 @@ export function authRoutes() {
   router.post('/login', async (req, res, next) => {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ message: 'Correo o contraseña inválidos.' });
+      return res.status(400).json({ message: 'Correo o contraseÃ±a invÃ¡lidos.' });
     }
     const { email, password } = parsed.data;
     const user = await User.findOne({ email: email.toLowerCase() });
