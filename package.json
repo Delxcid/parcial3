@@ -1,0 +1,15 @@
+{
+  "name": "sketchlog",
+  "private": true,
+  "version": "1.0.0",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev:server": "pnpm --filter @sketchlog/server dev",
+    "dev:client": "pnpm --filter @sketchlog/client dev",
+    "build": "pnpm --filter @sketchlog/client build",
+    "desktop": "pnpm build && electron . --desktop"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

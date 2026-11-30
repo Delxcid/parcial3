@@ -1,0 +1,6 @@
+packages:
+  - client
+  - server
+allowBuilds:
+  argon2: true
+  electron: true
