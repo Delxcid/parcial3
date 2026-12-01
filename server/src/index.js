@@ -25,6 +25,15 @@ let databaseReady;
 
 app.use(express.json({ limit: '512kb' }));
 
+app.use(async (_req, _res, next) => {
+  try {
+    await initializeDatabase();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.use((req, res, next) => {
   const origin = req.get('origin');
   const requestOrigin = `${req.protocol}://${req.get('host')}`;
