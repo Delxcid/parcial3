@@ -60,7 +60,7 @@ export function csrfProtection(req, res, next) {
 
   const headerToken = req.get('x-csrf-token');
   if (!headerToken || headerToken !== token) {
-    return res.status(403).json({ message: 'Token CSRF invÃ¡lido o ausente.' });
+    return res.status(403).json({ message: 'Token CSRF inválido o ausente.' });
   }
   next();
 }

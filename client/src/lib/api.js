@@ -1,31 +1,13 @@
-let memoryCsrfToken = '';
-
-function readCookieToken() {
-  const match = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
-  return match ? decodeURIComponent(match[1]) : '';
-}
-
 export async function getCsrfToken() {
-  const fromCookie = readCookieToken();
-  if (fromCookie) {
-    memoryCsrfToken = fromCookie;
-    return fromCookie;
+  const res = await fetch('/api/auth/csrf', { credentials: 'include' });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.message || `Error ${res.status}`);
   }
-  if (memoryCsrfToken) return memoryCsrfToken;
-
-  try {
-    const res = await fetch('/api/auth/csrf', { credentials: 'include' });
-    if (res.ok) {
-      const data = await res.json().catch(() => ({}));
-      if (data.csrfToken) {
-        memoryCsrfToken = data.csrfToken;
-        return memoryCsrfToken;
-      }
-    }
-  } catch {
-    // Ignorar error de red y dejar que api() maneje la respuesta
+  if (typeof data.csrfToken !== 'string' || !data.csrfToken) {
+    throw new Error('No se pudo obtener el token CSRF.');
   }
-  return '';
+  return data.csrfToken;
 }
 
 export async function api(path, options = {}) {
@@ -47,9 +29,6 @@ export async function api(path, options = {}) {
   });
 
   const data = await res.json().catch(() => ({}));
-  if (data && typeof data.csrfToken === 'string' && data.csrfToken) {
-    memoryCsrfToken = data.csrfToken;
-  }
   if (!res.ok) {
     throw new Error(data.message || `Error ${res.status}`);
   }
